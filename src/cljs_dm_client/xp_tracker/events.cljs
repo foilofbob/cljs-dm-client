@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
    [re-frame.core :refer [reg-event-db reg-event-fx]]))
@@ -24,7 +25,7 @@
  ::fetch-experiences
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/experiences")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/experiences")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-experiences-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -44,7 +45,7 @@
  ::fetch-players
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/players")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/players")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-players-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -90,7 +91,7 @@
    (let [new-xp? (nil? (:id xp))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-xp? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/experience")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/experience")
                                       (not new-xp?)
                                       (str "/" (:id xp)))
                    :params          (update-in (rename-keys
@@ -133,7 +134,7 @@
  (fn [{:keys [db]} [_ xp-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/experience/" xp-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/experience/" xp-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-xp-success xp-id]
@@ -152,7 +153,7 @@
  (fn [{:keys [db]} [_]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/experience/clear-finalized")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/experience/clear-finalized")
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::clear-finalized-success]

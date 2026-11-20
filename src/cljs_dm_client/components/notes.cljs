@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.components.markdown :refer [markdown-div]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
@@ -121,7 +122,7 @@
    (let [new-note? (nil? (:id note))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-note? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/note")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/note")
                                       (not new-note?)
                                       (str "/" (:id note)))
                    :params          (rename-keys
@@ -155,7 +156,7 @@
  (fn [{:keys [db]} [_ note-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/note/" note-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/note/" note-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-note-success note-id]

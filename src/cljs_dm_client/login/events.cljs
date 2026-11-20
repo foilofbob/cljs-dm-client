@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
    [re-frame.core :refer [dispatch reg-event-db reg-event-fx]]))
@@ -23,7 +24,7 @@
    (let [{:keys [username password]} @login-state]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          :post
-                   :uri             "http://localhost:8090/login"
+                   :uri             (str base-url "/login")
                    :params          {:Username username
                                      :Password password}
                    :format          (ajax/json-request-format)
@@ -49,7 +50,7 @@
  :refresh
  (fn [_ [_]]
    {:http-xhrio {:method          :post
-                 :uri             "http://localhost:8090/refresh"
+                 :uri             (str base-url "/refresh")
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::refresh-success]

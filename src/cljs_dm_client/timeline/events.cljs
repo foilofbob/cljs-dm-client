@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
    [clojure.string :as string]
@@ -24,7 +25,7 @@
  ::fetch-game-days
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/gameday")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/gameday")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-game-days-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -45,7 +46,7 @@
  (fn [{:keys [db]} [_]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :post
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/gameday")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/gameday")
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::post-game-day-success]
@@ -97,7 +98,7 @@
                         (->> edit-game-day keys (remove game-day-keys)))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          :post
-                   :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/gameday/initialize")
+                   :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/gameday/initialize")
                    :params          {:GameDay (rename-keys
                                                (cske/transform-keys csk/->PascalCase game-day)
                                                {:CampaignId :CampaignID})

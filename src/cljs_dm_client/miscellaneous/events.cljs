@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
    [re-frame.core :refer [reg-event-db reg-event-fx]]))
@@ -23,7 +24,7 @@
  ::fetch-categories
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/categories")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/categories")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-categories-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -67,7 +68,7 @@
    (let [new-category? (nil? (:id category))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-category? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/category")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/category")
                                       (not new-category?)
                                       (str "/" (:id category)))
                    :params          (rename-keys
@@ -101,7 +102,7 @@
  (fn [{:keys [db]} [_ category-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/category/" category-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/category/" category-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-category-success category-id]

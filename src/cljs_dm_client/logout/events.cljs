@@ -1,13 +1,14 @@
 (ns cljs-dm-client.logout.events
   (:require
    [ajax.core :as ajax]
+   [cljs-dm-client.config :refer [base-url]]
    [re-frame.core :refer [reg-event-db reg-event-fx]]))
 
 (reg-event-fx
  ::logout
  (fn [{:keys [db]} [_]]
    {:http-xhrio {:method          :post
-                 :uri             "http://localhost:8090/logout"
+                 :uri             (str base-url "/logout")
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::logout-response-handler true]

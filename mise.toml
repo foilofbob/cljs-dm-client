@@ -19,6 +19,11 @@ description = "package for release"
 depends = ["prerelease"]
 run = "npm run release"
 
+[tasks.release-local]
+description = "package for release"
+depends = ["prerelease"]
+run = "npx shadow-cljs release app-local"
+
 [tasks.default]
 description = "Start up the app in dev mode"
 run = "mise run shadow ::: sass"

@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
    [re-frame.core :refer [reg-event-db reg-event-fx]]))
@@ -26,7 +27,7 @@
  ::fetch-locations
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/locations")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/locations")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-locations-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -58,7 +59,7 @@
    (let [new-location? (nil? (:id location))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-location? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/location")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/location")
                                       (not new-location?)
                                       (str "/" (:id location)))
                    :params          (rename-keys
@@ -92,7 +93,7 @@
  (fn [{:keys [db]} [_ location-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/location/" location-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/location/" location-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-location-success location-id]
@@ -111,7 +112,7 @@
  ::fetch-sublocations
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/sublocations")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/sublocations")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-sublocations-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -144,7 +145,7 @@
    (let [new-sublocation? (nil? (:id sublocation))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-sublocation? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/sublocation")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/sublocation")
                                       (not new-sublocation?)
                                       (str "/" (:id sublocation)))
                    :params          (rename-keys
@@ -178,7 +179,7 @@
  (fn [{:keys [db]} [_ sublocation-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/sublocation/" sublocation-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/sublocation/" sublocation-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-sublocation-success sublocation-id]
@@ -197,7 +198,7 @@
  ::fetch-points-of-interest
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/points-of-interest")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/points-of-interest")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-points-of-interest-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -229,7 +230,7 @@
    (let [new-poi? (nil? (:id poi))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-poi? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/point-of-interest")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/point-of-interest")
                                       (not new-poi?)
                                       (str "/" (:id poi)))
                    :params          (rename-keys
@@ -263,7 +264,7 @@
  (fn [{:keys [db]} [_ poi-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/point-of-interest/" poi-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/point-of-interest/" poi-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-poi-success poi-id]

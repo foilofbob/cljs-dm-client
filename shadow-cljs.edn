@@ -30,11 +30,20 @@
    :modules
    {:app
     {:init-fn cljs-dm-client.core/init}}
+   :ssl {}
    :devtools
    {:preloads [re-frisk.preload]}
    :dev
-   {:compiler-options
-    {:closure-defines {}}}
+   {:closure-defines {cljs-dm-client.config/base-url "http://localhost:8090"}}
    :release
-   {:build-options
-    {:ns-aliases {}}}}}}
+   {:closure-defines {cljs-dm-client.config/base-url "https://sidekickgm.up.railway.app"}}}
+  :app-local
+  {:target     :browser
+   :output-dir "resources/public/js/compiled"
+   :asset-path "/js/compiled"
+   :modules
+   {:app
+    {:init-fn cljs-dm-client.core/init}}
+   :ssl {}
+   :release
+   {:closure-defines {cljs-dm-client.config/base-url "https://api.sidekickgm.local:8090"}}}}}

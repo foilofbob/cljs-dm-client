@@ -86,6 +86,43 @@ from your editor and configuration.
 3. See [`user.cljs`](dev/cljs/user.cljs) for symbols that are immediately accessible in the REPL
 without needing to `require`.
 
+## Run over https
+### Add domains to your etc/hosts files:
+```
+127.0.0.1 sidekickgm.local
+127.0.0.1 api.sidekickgm.local
+```
+You'll need to update your local config with new host / origin values.
+
+### Create cert
+Install `mkcert`
+```
+brew install mkcert
+```
+OR
+```
+choco install mkcert
+```
+Then install CA:
+```
+mkcert -install
+mkcert localhost 127.0.0.1 ::1
+```
+
+Add cert to keystore
+```
+mkcert -pkcs12 -p12-file ssl/cljs-dm-client.p12 sidekickgm.local "*.sidekickgm.local"
+mkcert -cert-file ssl/cert.pem -key-file ssl/key.pem sidekickgm.local "*.sidekickgm.local"
+
+keytool -importkeystore \
+  -srckeystore ssl/cljs-dm-client.p12 \
+  -srcstoretype PKCS12 \
+  -srcstorepass changeit \
+  -destkeystore ssl/keystore.jks \
+  -deststorepass shadow-cljs
+```
+
+
 ## Production
 
 Build the app with the `prod` profile: `mise run release`

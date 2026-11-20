@@ -2,6 +2,7 @@
   (:require
    [ajax.core :as ajax]
    [cljs-dm-client.utils :as utils]
+   [cljs-dm-client.config :refer [base-url]]
    [re-frame.core :refer [reg-event-db reg-event-fx]]))
 
 (reg-event-fx
@@ -15,7 +16,7 @@
  :fetch-spells
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/spells")
+                 :uri             (str base-url "/spells")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [:fetch-spells-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -47,7 +48,7 @@
  (fn [{:keys [db]} [_ spell-id spellbook-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :post
-                 :uri             (str "http://localhost:8090/campaign/"
+                 :uri             (str base-url "/campaign/"
                                        (-> db :selected-campaign :id)
                                        "/spellbook/"
                                        spellbook-id
@@ -77,7 +78,7 @@
  (fn [{:keys [db]} [_ spellbook-entry-id spellbook-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/"
+                 :uri             (str base-url "/campaign/"
                                        (-> db :selected-campaign :id)
                                        "/spellbook/"
                                        spellbook-id

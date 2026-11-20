@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
    [re-frame.core :refer [reg-event-db reg-event-fx]]))
@@ -15,7 +16,7 @@
  ::fetch-items
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/items")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/items")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-items-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -35,7 +36,7 @@
  ::fetch-spellbooks
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/spellbooks")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/spellbooks")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-spellbooks-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -74,7 +75,7 @@
    (let [new-item? (nil? (:id item))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-item? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/item")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/item")
                                       (not new-item?)
                                       (str "/" (:id item)))
                    :params          (update-in (rename-keys
@@ -110,7 +111,7 @@
  (fn [{:keys [db]} [_ item-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/item/" item-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/item/" item-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-item-success item-id]
@@ -173,7 +174,7 @@
    (let [new-player? (nil? (:id player))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-player? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/character")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/character")
                                       (not new-player?)
                                       (str "/" (:id player)))
                    :params          (rename-keys
@@ -210,7 +211,7 @@
  (fn [{:keys [db]} [_ player-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/character/" player-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/character/" player-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-player-success player-id]
@@ -255,7 +256,7 @@
    (let [new-spellbook? (nil? (:id spellbook))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-spellbook? :post :put)
-                   :uri             (cond-> (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/spellbook")
+                   :uri             (cond-> (str base-url "/campaign/" (-> db :selected-campaign :id) "/spellbook")
                                       (not new-spellbook?)
                                       (str "/" (:id spellbook)))
                    :params          (rename-keys
@@ -289,7 +290,7 @@
  (fn [{:keys [db]} [_ spellbook-id]]
    {:db         (assoc db :action-status :working)
     :http-xhrio {:method          :delete
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/spellbook/" spellbook-id)
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/spellbook/" spellbook-id)
                  :format          (ajax/json-request-format)
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::delete-spellbook-success spellbook-id]

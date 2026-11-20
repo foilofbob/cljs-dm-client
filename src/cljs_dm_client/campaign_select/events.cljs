@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
    [re-frame.core :refer [reg-event-db reg-event-fx]]))
@@ -26,7 +27,7 @@
  (fn [{:keys [db]} _]
    {:db         (assoc db :loading-status :loading)
     :http-xhrio {:method          :get
-                 :uri             "http://localhost:8090/campaign"
+                 :uri             (str base-url "/campaign")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-campaigns-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -46,7 +47,7 @@
  ::fetch-campaign-settings
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             "http://localhost:8090/campaign-settings"
+                 :uri             (str base-url "/campaign-settings")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-campaign-settings-success]
                  :on-failure      [:failure-with-refresh-fx
@@ -75,7 +76,7 @@
                           :campaign-setting nil}}
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          :get
-                   :uri             (str "http://localhost:8090/campaign/" (:id campaign))
+                   :uri             (str base-url "/campaign/" (:id campaign))
                    :response-format (ajax/json-response-format {:keywords? true})
                    :on-success      [::select-campaign-success nav-call]
                    :on-failure      [:action-failure]}})))
@@ -104,7 +105,7 @@
    (let [new-campaign? (nil? (:id campaign))]
      {:db         (assoc db :action-status :working)
       :http-xhrio {:method          (if new-campaign? :post :put)
-                   :uri             (cond-> "http://localhost:8090/campaign"
+                   :uri             (cond-> (str base-url "/campaign")
                                       (not new-campaign?)
                                       (str "/" (:id campaign)))
                    :params          (update-in (rename-keys

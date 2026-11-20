@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [camel-snake-kebab.core :as csk]
    [camel-snake-kebab.extras :as cske]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
    [re-frame.core :refer [reg-event-db reg-event-fx]]
@@ -33,7 +34,7 @@
  ::fetch-players
  (fn [{:keys [db]} _]
    {:http-xhrio {:method          :get
-                 :uri             (str "http://localhost:8090/campaign/" (-> db :selected-campaign :id) "/players")
+                 :uri             (str base-url "/campaign/" (-> db :selected-campaign :id) "/players")
                  :response-format (ajax/json-response-format {:keywords? true})
                  :on-success      [::fetch-players-success]
                  :on-failure      [:failure-with-refresh-fx

@@ -1,6 +1,7 @@
 (ns cljs-dm-client.events
   (:require
    [ajax.core :as ajax]
+   [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.navigation.events :as nav]
    [cljs-dm-client.utils :as utils]
    [re-frame.core :refer [reg-event-db reg-event-fx reg-fx]]
@@ -91,7 +92,7 @@
    (when-let [campaign-id (-> db :selected-campaign :id)]
      {:db         (assoc db :loading-status :loading)
       :http-xhrio {:method          :get
-                   :uri             (str "http://localhost:8090/campaign/" campaign-id "/note/" reference-type)
+                   :uri             (str base-url "/campaign/" campaign-id "/note/" reference-type)
                    :timeout         10000
                    :response-format (ajax/json-response-format {:keywords? true})
                    :on-success      [:fetch-notes-success]
