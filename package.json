@@ -24,6 +24,7 @@
 		"sass": "^1.83.3"
 	},
 	"devDependencies": {
-		"shadow-cljs": "^3.4.9"
+		"shadow-cljs": "^3.4.9",
+		"wrangler": "^4.166.0"
 	}
 }
