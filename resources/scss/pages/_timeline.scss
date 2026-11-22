@@ -1,6 +1,17 @@
 @use "../lib/components";
 @use "../lib/breakpoints";
 
+.empty-timeline {
+  font-size: 28px;
+  text-align: center;
+  border: 2px solid components.$umber;
+  border-radius: 15px;
+  background: components.$pale-sand;
+  margin: 10px auto;
+  padding: 0 20px;
+  width: fit-content;
+}
+
 .game-day {
   display: flex;
   margin-right: 4px;

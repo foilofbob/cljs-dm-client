@@ -2,7 +2,7 @@
 
 .select-campaign {
   margin: 100px auto 0;
-  width: 250px;
+  width: 300px;
   text-align: center;
   background-color: components.$camel;
   border: 2px solid components.$mahogany;
@@ -18,6 +18,16 @@
   .campaign-list {
     display: flex;
     flex-direction: column;
-    padding: 20px;
+    padding: 20px 20px 20px 5px;
+  }
+
+  .campaign-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+
+    .action-button {
+      width: 240px;
+    }
   }
 }

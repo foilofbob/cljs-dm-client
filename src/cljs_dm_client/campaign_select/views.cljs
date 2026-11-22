@@ -2,7 +2,8 @@
   (:require
    [cljs-dm-client.campaign-select.events :as events]
    [cljs-dm-client.campaign-select.subs :as subs]
-   [cljs-dm-client.components.components :refer [logical-division]]
+   [cljs-dm-client.components.components :refer [confirmation-modal
+                                                 logical-division]]
    [cljs-dm-client.components.forms :refer [text-input-row
                                             number-input-row
                                             select-input-row]]
@@ -44,21 +45,28 @@
       [:button.action-button {:on-click #(dispatch [::events/edit-campaign campaign])}
        "Save"]]]))
 
+(defn remove-campaign-button [campaign-id]
+  [:button.remove-button {:on-click #(dispatch [:open-confirmation-modal campaign-id])}
+   "x"])
+
 (defn campaign-select []
   [loading-wrapper
    {:container [:div.select-campaign
                 [logical-division {:text "Campaigns"}]]
     :content   [:<>
+                [confirmation-modal ::events/delete-campaign]
                 [campaign-modal]
                 (let [campaigns @(subscribe [::subs/campaigns])]
                   [:div.campaign-list
 
                    (if (seq campaigns)
                      (for [campaign campaigns]
-                       [nav-button {:key     (:id campaign)
-                                    :content (:name campaign)
-                                    :handler [::events/select-campaign campaign]
-                                    :target  :timeline}])
+                       [:div.campaign-row
+                        [remove-campaign-button (:id campaign)]
+                        [nav-button {:key     (:id campaign)
+                                     :content (:name campaign)
+                                     :handler [::events/select-campaign campaign]
+                                     :target  :timeline}]])
                      [:p "No campaigns!"])])
                 [logical-division {:text [:button.action-link {:on-click #(dispatch [:toggle-modal CAMPAIGN_MODAL_KEY])}
                                           "Create New Campaign"]}]

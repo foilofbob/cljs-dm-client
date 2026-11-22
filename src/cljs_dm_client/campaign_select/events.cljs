@@ -135,3 +135,24 @@
                                  campaign))
                              %)))
       :fx [[:dispatch [:toggle-modal :campaign-modal]]]})))
+
+(reg-event-fx
+ ::delete-campaign
+ (fn [{:keys [db]} [_ modal-data]]
+   {:db         (assoc db :action-status :working)
+    :http-xhrio {:method          :delete
+                 :uri             (str base-url "/campaign/" modal-data)
+                 :format          (ajax/json-request-format)
+                 :response-format (ajax/json-response-format {:keywords? true})
+                 :on-success      [::delete-campaign-success modal-data]
+                 :on-failure      [:action-failure]}}))
+
+(reg-event-fx
+ ::delete-campaign-success
+ (fn [{:keys [db]} [_ campaign-id response]]
+   (let [updated-campaign (utils/tranform-response response)]
+     {:db (-> db
+              (assoc :action-status :success)
+              (update-in [:page-data :campaigns]
+                         #(remove (fn [campaign] (= campaign-id (:id campaign))) %)))
+      :fx [[:dispatch [:toggle-modal :confirmation-modal]]]})))

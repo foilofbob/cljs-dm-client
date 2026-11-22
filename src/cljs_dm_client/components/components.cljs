@@ -1,8 +1,13 @@
 (ns cljs-dm-client.components.components
   (:require
    [reagent.core :as r]
+   ["reactstrap/lib/Modal" :default Modal]
+   ["reactstrap/lib/ModalBody" :default ModalBody]
+   ["reactstrap/lib/ModalFooter" :default ModalFooter]
+   ["reactstrap/lib/ModalHeader" :default ModalHeader]
    [re-frame.core :refer [dispatch
                           reg-event-db
+                          reg-event-fx
                           reg-sub
                           subscribe]]))
 
@@ -56,3 +61,39 @@
                               :on-click edit-fn}])]
      (when toggled?
        content)]))
+
+(reg-event-db
+ :set-modal-data
+ (fn [db [_ data]]
+   (assoc-in db [:page-data :modal-data] data)))
+
+(reg-sub
+ :modal-data
+ (fn [db [_]]
+   (-> db :page-data :modal-data)))
+
+(reg-event-fx
+ :open-confirmation-modal
+ "The modal will have been created with the function defined, pass in the data that the function call."
+ (fn [{db :db} [_ data]]
+   {:fx [[:dispatch [:set-modal-data data]]
+         [:dispatch [:toggle-modal :confirmation-modal]]]}))
+
+(defn confirmation-modal
+  "Pass in the function to trigger on confirmation"
+  [confirm-action]
+  (let [modal-id   :confirmation-modal
+        show?      @(subscribe [:modal-open? modal-id])
+        modal-data @(subscribe [:modal-data])]
+    [:> Modal {:is-open  show?
+               :toggle   #(dispatch [:toggle-modal modal-id])
+               :size     :sm
+               :backdrop :static}
+     [:> ModalHeader "Are you sure?"]
+     [:> ModalBody {:class :modal-body}
+      "This action cannot be undone."]
+     [:> ModalFooter {:class :modal-footer-buttons}
+      [:button.action-link {:on-click #(dispatch [:toggle-modal modal-id])}
+       "Cancel"]
+      [:button.action-button {:on-click #(dispatch [confirm-action modal-data])}
+       "Confirm"]]]))

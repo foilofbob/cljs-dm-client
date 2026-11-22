@@ -162,8 +162,10 @@
                                            #(dispatch [::events/post-game-day])
                                            #(dispatch [::events/open-edit-game-day-modal]))}
         "Add Game Day"]]
-      (for [game-day game-days] ^{:key (str "game-day-" (:id game-day))}
-           [game-day-card game-day (filter #(= (:id game-day) (:reference-id %)) notes)])]
+      (if (seq game-days)
+        (for [game-day game-days] ^{:key (str "game-day-" (:id game-day))}
+             [game-day-card game-day (filter #(= (:id game-day) (:reference-id %)) notes)])
+        [:div.empty-timeline "No game days yet!"])]
      [right-panel-toggle "Global Notes"
       [logical-division {:left [:button {:class [:action-button :skinny]
                                          :on-click #(open-edit-modal {:campaign-id campaign-id} "global")}

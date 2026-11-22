@@ -16,19 +16,11 @@
   // These are to account for the width of the left nav and right panels
   // so these keep the banner actually centered over the main panel
   .header-align-left {
-    width: 250px;
-
-    @include breakpoints.bp-tablet {
-      width: 150px;
-    }
+    width: 150px;
   }
 
   .header-align-right {
-    width: 450px;
-
-    @include breakpoints.bp-tablet {
-      width: 150px;
-    }
+    width: 150px;
   }
 
   .campaign {
@@ -165,6 +157,7 @@
 
   .panel-content {
     min-width: 200px;
+    width: 100%;
     margin: 0 20px;
     overflow-y: auto;
     scrollbar-color: components.$umber components.$sable;
