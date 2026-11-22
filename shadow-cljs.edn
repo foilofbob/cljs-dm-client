@@ -36,7 +36,7 @@
    :dev
    {:closure-defines {cljs-dm-client.config/base-url "http://localhost:8090"}}
    :release
-   {:closure-defines {cljs-dm-client.config/base-url "https://sidekickgm.up.railway.app"}}}
+   {:closure-defines {cljs-dm-client.config/base-url "https://api.sidekickgm.com"}}}
   :app-local
   {:target     :browser
    :output-dir "resources/public/js/compiled"
