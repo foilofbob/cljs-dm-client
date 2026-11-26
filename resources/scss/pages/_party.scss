@@ -22,7 +22,7 @@
     display: flex;
     margin: 0;
 
-    @include breakpoints.bp-tablet {
+    @include breakpoints.bp-small-screen-down {
       flex-direction: column;
     }
 
@@ -34,7 +34,7 @@
       padding-right: 12px;
       border-right: 2px solid components.$lilac-hint;
 
-      @include breakpoints.bp-tablet {
+      @include breakpoints.bp-small-screen-down {
         width: 100%;
         max-width: unset;
         min-width: unset;
@@ -60,10 +60,26 @@
   .skills-container {
     display: flex;
     justify-content: space-between;
+
+    @include breakpoints.bp-phone-down {
+      display: grid;
+      justify-content: normal;
+    }
   }
 
   .skills-column {
     width: 19%;
+
+    @include breakpoints.bp-phone-down {
+      width: 75%;
+
+      &.first-row {
+        grid-row: 1;
+      }
+      &.second-row {
+        grid-row: 2;
+      }
+    }
 
     p {
       margin: 2px 0;
@@ -80,6 +96,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    @include breakpoints.bp-tablet-small-down {
+      flex-direction: column;
+      align-items: baseline;
+      gap: 4px;
+    }
   }
 
   .attribute {
@@ -145,6 +167,10 @@
 .items {
   display: grid;
   grid-template-columns: 33% 33% 33%;
+
+  @include breakpoints.bp-phone-down {
+    grid-template-columns: 100%;
+  }
 }
 
 .spell-list {
@@ -158,4 +184,10 @@
 
 .spell-entry {
   display: flex;
+}
+
+.spell-tables {
+  @include breakpoints.bp-tablet-small-down {
+    overflow-x: scroll;
+  }
 }

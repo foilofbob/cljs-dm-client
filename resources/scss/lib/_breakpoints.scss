@@ -11,10 +11,28 @@
 //  }
 //}
 
+@mixin bp-phone-up {
+  @media all and (min-width: 500px) { @content; }
+}
+
+@mixin bp-phone-down {
+  @media all and (max-width: 500px) { @content; }
+}
+
+@mixin bp-tablet-small-up {
+  @media all and (min-width: 700px) { @content; }
+}
+
+@mixin bp-tablet-small-down {
+  @media all and (max-width: 700px) { @content; }
+}
+
 @mixin bp-tablet {
-  @media all and (max-width: 900px) {
-    @content;
-  }
+  @media all and (max-width: 900px) { @content; }
+}
+
+@mixin bp-tablet-up {
+  @media all and (min-width: 900px) { @content; }
 }
 
 //@mixin bp-tablet-portrait {
@@ -30,25 +48,17 @@
 //}
 
 @mixin bp-small-screen-down {
-  @media all and (max-width: 1200px) {
-    @content;
-  }
+  @media all and (max-width: 1200px) { @content; }
 }
 
 @mixin bp-laptop-down {
-  @media all and (max-width: 1600px) {
-    @content;
-  }
+  @media all and (max-width: 1600px) { @content; }
 }
 
 @mixin bp-desktop-down {
-  @media all and (max-width: 1900px) {
-    @content;
-  }
+  @media all and (max-width: 1900px) { @content; }
 }
 
 @mixin bp-modern-down {
-  @media all and (max-width: 2400px) {
-    @content;
-  }
+  @media all and (max-width: 2400px) { @content; }
 }

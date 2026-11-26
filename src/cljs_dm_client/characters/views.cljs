@@ -245,20 +245,23 @@
         [markdown-div (:description item)]])]))
 
 (defn saves [player proficiency]
-  [:div.player-attributes
-   [:strong "Saves: "]
-   [player-attribute "Str" (attribute-save (:strength player) (:strength-save-proficiency player) proficiency)]
-   [player-attribute "Dex" (attribute-save (:dexterity player) (:dexterity-save-proficiency player) proficiency)]
-   [player-attribute "Con" (attribute-save (:constitution player) (:constitution-save-proficiency player) proficiency)]
-   [player-attribute "Int" (attribute-save (:intelligence player) (:intelligence-save-proficiency player) proficiency)]
-   [player-attribute "Wis" (attribute-save (:wisdom player) (:wisdom-save-proficiency player) proficiency)]
-   [player-attribute "Cha" (attribute-save (:charisma player) (:charisma-save-proficiency player) proficiency)]])
+  [:div.saves
+   [:div
+    [:strong "Saves: "]]
+   [:div.player-attributes
+    [player-attribute "Str" (attribute-save (:strength player) (:strength-save-proficiency player) proficiency)]
+    [player-attribute "Dex" (attribute-save (:dexterity player) (:dexterity-save-proficiency player) proficiency)]
+    [player-attribute "Con" (attribute-save (:constitution player) (:constitution-save-proficiency player) proficiency)]
+    [player-attribute "Int" (attribute-save (:intelligence player) (:intelligence-save-proficiency player) proficiency)]
+    [player-attribute "Wis" (attribute-save (:wisdom player) (:wisdom-save-proficiency player) proficiency)]
+    [player-attribute "Cha" (attribute-save (:charisma player) (:charisma-save-proficiency player) proficiency)]]
+   ])
 
 (defn skills [player proficiency]
   (let [{:keys [strength dexterity constitution intelligence wisdom charisma]} player
         skill-fn (fn [v k] (modified-value v (k player) proficiency))]
     [:div.skills-container
-     [:div.skills-column
+     [:div.skills-column.first-row
       [:p
        [:span "Acrobatics"]
        [:span (skill-fn dexterity :acrobatics-proficiency-bonus)]]
@@ -274,7 +277,7 @@
       [:p
        [:span "Deception"]
        [:span (skill-fn charisma :deception-proficiency-bonus)]]]
-     [:div.skills-column
+     [:div.skills-column.second-row
       [:p
        [:span "History"]
        [:span (skill-fn intelligence :history-proficiency-bonus)]]
@@ -290,7 +293,7 @@
       [:p
        [:span "Medicine"]
        [:span (skill-fn wisdom :medicine-proficiency-bonus)]]]
-     [:div.skills-column
+     [:div.skills-column.first-row
       [:p
        [:span "Nature"]
        [:span (skill-fn intelligence :nature-proficiency-bonus)]]
@@ -306,7 +309,7 @@
       [:p
        [:span "Religion"]
        [:span (skill-fn intelligence :religion-proficiency-bonus)]]]
-     [:div.skills-column
+     [:div.skills-column.second-row
       [:p
        [:span "Sleight of Hand"]
        [:span (skill-fn dexterity :sleight-of-hand-proficiency-bonus)]]
@@ -361,7 +364,7 @@
   (let [{:keys [cantrip first second third fourth fifth sixth seventh eighth ninth]} (:spells spellbook)
         lower? (or cantrip first second third fourth)
         higher? (or fifth sixth seventh eighth ninth)]
-    [:<>
+    [:div.spell-tables
      (when lower?
        [:table
         [:thead
@@ -446,7 +449,7 @@
                  [:div.player-card
                   [:div.player-card-left
                    [:div.player-header
-                    [:div
+                    #_[:div
                      [:div.player-name (:name character)]
                      [:div (str (:race character) ", " (:class character) " (lvl " (:lvl character-level) ")")]]
                     [stats character]
@@ -496,7 +499,7 @@
       (when (seq items-as-containers)
         [:<>
          [logical-division {:text "Items With Storage"}]
-         (into [:div.panel-content]
+         (into [:div.panel-content.shrinkable]
                (for [container items-as-containers]
                  [:div.player-card
                   [:div.player-header

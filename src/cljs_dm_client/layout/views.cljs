@@ -29,17 +29,15 @@
     [:div.header-content
      [:div.campaign
       [:h2.subtitle (:name campaign)]
-      [nav-button {:content "Campaign Select"
+      [nav-button {:content "Campaigns"
                    :handler [::campaign-events/select-campaign nil]
                    :target  :campaign-select
                    :link?   true}]]
-     [:div.header-align-left]
      [:h1.current-panel
       (->> page-mappings
            (filter #(= current-panel (:id %)))
            first
-           :name)]
-     [:div.header-align-right]]))
+           :name)]]))
 
 (defn toggle [{:keys [container-class
                       content-class
@@ -49,11 +47,12 @@
               & content]
   (let [expanded? @(subscribe [:toggle-toggled? toggle-key])]
     [:div {:class [container-class (if expanded? :expanded :closed)]}
+     (when expanded?
+       [:div.hidden-toggle-pane {:on-click #(dispatch [:clear-toggle toggle-key])}])
      [:div.container-toggle {:class position-class
-                             :on-mouse-enter #(dispatch [:set-toggle toggle-key])}
+                             :on-click #(dispatch [:set-toggle toggle-key])}
       [:span label]]
-     [:div {:class content-class
-            :on-mouse-leave #(dispatch [:clear-toggle toggle-key])}
+     [:div {:class content-class}
       content]]))
 
 (defn left-nav []

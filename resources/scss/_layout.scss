@@ -5,22 +5,16 @@
   display: flex;
   align-items: baseline;
   height: 60px;
-  margin-bottom: 12px;
+  margin-bottom: 32px;
   padding: 12px;
   color: components.$pale-sand;
 
-  @include breakpoints.bp-tablet {
+  @include breakpoints.bp-small-screen-down {
+    margin-bottom: 18px;
+  }
+
+  @include breakpoints.bp-phone-down {
     margin-bottom: 0;
-  }
-
-  // These are to account for the width of the left nav and right panels
-  // so these keep the banner actually centered over the main panel
-  .header-align-left {
-    width: 150px;
-  }
-
-  .header-align-right {
-    width: 150px;
   }
 
   .campaign {
@@ -36,16 +30,23 @@
     background-size: 500px 80px;
     width: 500px;
     height: 80px;
-    margin: 0 auto;
+    margin: 20px auto 0;
     text-align: center;
     align-content: center;
     color: components.$mahogany;
 
-    @include breakpoints.bp-tablet {
-      font-size: 24px;
-      background-size: 300px 60px;
-      width: 300px;
+    @include breakpoints.bp-small-screen-down {
+      font-size: 32px;
+      background-size: 250px 60px;
+      width: 250px;
       height: 60px;
+    }
+
+    @include breakpoints.bp-phone-down {
+      font-size: 24px;
+      width: 180px;
+      height: 40px;
+      background-size: 180px 40px;
     }
   }
 }
@@ -64,8 +65,8 @@
   .left-nav {
     display: flex;
     flex-direction: column;
-    width: 250px;
-    min-width: 250px;
+    width: 200px;
+    min-width: 200px;
     padding-left: 6px;
     z-index: 99;
   }
@@ -78,6 +79,7 @@
     color: components.$mahogany;
     border: 2px solid components.$mahogany;
     text-wrap: nowrap;
+    cursor: pointer;
 
     &.left-toggle {
       writing-mode: vertical-lr;
@@ -110,6 +112,7 @@
       padding: 20px 2px;
       font-weight: bold;
       font-size: 20px;
+      line-height: 22px;
     }
 
     .left-nav,
@@ -153,20 +156,38 @@
         display: none;
       }
     }
+
+    .hidden-toggle-pane {
+      position:  fixed;
+      inset: 0;
+      z-index: 98;
+    }
+  }
+
+  @include breakpoints.bp-tablet {
+    .left-nav-container {
+      margin-right: 20px;
+    }
+
+    .right-toggle-container {
+      margin-left: 20px;
+    }
   }
 
   .panel-content {
     min-width: 200px;
     width: 100%;
-    margin: 0 20px;
+    margin: 0 10px;
     overflow-y: auto;
     scrollbar-color: components.$umber components.$sable;
     scrollbar-width: thin;
+
+    &.shrinkable {
+      width: unset;
+    }
   }
 
   .right-panel {
-    width: 450px;
-    min-width: 450px;
     margin-right: 8px;
     overflow-y: auto;
     scrollbar-color: components.$umber components.$sable;
@@ -174,6 +195,11 @@
     padding-right: 4px;
     z-index: 99;
     max-height: 100%;
+
+    @include breakpoints.bp-phone-up {
+      width: 450px;
+      min-width: 450px;
+    }
   }
 }
 

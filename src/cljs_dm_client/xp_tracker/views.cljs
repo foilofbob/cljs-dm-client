@@ -100,7 +100,7 @@
 
 (defn xp-tracker-content []
   [:<>
-   [:div.panel-content.xp-tracker
+   [:div.panel-content.shrinkable.xp-tracker
     [summary]
     [logical-division {:left [:button {:class [:action-button :skinny]
                                        :on-click #(dispatch [::events/open-edit-xp-modal nil])}
