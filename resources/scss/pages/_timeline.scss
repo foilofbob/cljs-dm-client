@@ -1,17 +1,6 @@
 @use "../lib/components";
 @use "../lib/breakpoints";
 
-.empty-timeline {
-  font-size: 28px;
-  text-align: center;
-  border: 2px solid components.$umber;
-  border-radius: 15px;
-  background: components.$pale-sand;
-  margin: 10px auto;
-  padding: 0 20px;
-  width: fit-content;
-}
-
 .game-day {
   display: flex;
   margin-right: 4px;
@@ -25,13 +14,17 @@
     min-width: 130px;
 
     @include breakpoints.bp-small-screen-down {
-      width: calc(100% + 4px);
+      width: calc(100% + 12px);
       display: flex;
       gap: 8px;
-      border: 2px solid components.$mahogany;
       padding: 0 4px;
-      margin: -6px -6px 0 -6px;
+      margin: -8px -8px 0 -8px;
       background-color: components.$light-shadow;
+    }
+
+    @include breakpoints.bp-tablet {
+      width: calc(100% + 4px);
+      margin: -4px -4px 0 -4px;
     }
   }
 

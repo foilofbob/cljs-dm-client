@@ -94,9 +94,13 @@
     [:div.page-error {:key :page-error} error-str]))
 
 (defn loading-wrapper [{:keys [loading-handler container content right-panel-content]}]
-  (let [loading-status @(subscribe [:loading-status])
-        page-error @(subscribe [:page-error])]
+  (let [loading-status     @(subscribe [:loading-status])
+        page-error         @(subscribe [:page-error])
+        show-page-overlay? @(subscribe [:action-status-working?])]
     [:<>
+     (when show-page-overlay?
+       [:div.action-working
+        loading-spinner])
      (when (seq page-error)
        [:div.page-error page-error])
      (into container

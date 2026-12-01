@@ -50,11 +50,13 @@
                             :obj-type        type}]))
 
 (defn category-details []
-  (when-let [selected-category @(subscribe [::subs/selected-category])]
-    [:div.locations-page.panel-content
-     [logical-division {:text (:name selected-category)
-                        :class :no-bottom}]
-     [category-notes]]))
+  [:div.locations-page.panel-content
+   (if-let [selected-category @(subscribe [::subs/selected-category])]
+     [:<>
+      [logical-division {:text (:name selected-category)
+                         :class :no-bottom}]
+      [category-notes]]
+     [:div.empty-container "None yet"])])
 
 (defn miscellaneous-content []
   (let [categories @(subscribe [::subs/categories])]

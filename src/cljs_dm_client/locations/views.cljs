@@ -116,24 +116,26 @@
       "Add Point of Interest"]]))
 
 (defn location-details []
-  (when-let [selected-location @(subscribe [::subs/selected-location])]
-    [:div.locations-page.panel-content
-     [logical-division {:left [:button {:class [:action-button :skinny]
-                                        :on-click #(dispatch [::events/open-edit-sublocation-modal nil])}
-                               "Add Sublocation"]
-                        :text (:name selected-location)
-                        :class :no-bottom}]
-     [location-notes]
+  [:div.locations-page.panel-content
+   (if-let [selected-location @(subscribe [::subs/selected-location])]
+     [:<>
+      [logical-division {:left [:button {:class [:action-button :skinny]
+                                         :on-click #(dispatch [::events/open-edit-sublocation-modal nil])}
+                                "Add Sublocation"]
+                         :text (:name selected-location)
+                         :class :no-bottom}]
+      [location-notes]
 
-     (let [sublocations @(subscribe [::subs/sublocations-to-show])]
-       (into [:div.sublocations]
-             (for [[idx sublocation] (map-indexed vector sublocations)]
-               [toggle-container {:id           (str "toggle-" (:id selected-location) "-" (-> sublocation :name csk/->PascalCase))
-                                  :header-class (idx->accent-class idx)
-                                  :title        (:name sublocation)
-                                  :desc         (:description sublocation)
-                                  :edit-fn      #(dispatch [::events/open-edit-sublocation-modal sublocation])}
-                [sublocation-details sublocation]])))]))
+      (let [sublocations @(subscribe [::subs/sublocations-to-show])]
+        (into [:div.sublocations]
+              (for [[idx sublocation] (map-indexed vector sublocations)]
+                [toggle-container {:id           (str "toggle-" (:id selected-location) "-" (-> sublocation :name csk/->PascalCase))
+                                   :header-class (idx->accent-class idx)
+                                   :title        (:name sublocation)
+                                   :desc         (:description sublocation)
+                                   :edit-fn      #(dispatch [::events/open-edit-sublocation-modal sublocation])}
+                 [sublocation-details sublocation]])))]
+     [:div.empty-container "No location selected"])])
 
 (defn locations-content []
   (let [locations @(subscribe [::subs/locations])]

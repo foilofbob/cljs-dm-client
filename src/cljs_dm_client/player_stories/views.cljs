@@ -22,11 +22,13 @@
 (defn player-stories-content []
   (let [players @(subscribe [::subs/players])]
     (into [:div.player-stories-page.panel-content]
-          (for [[idx player] (map-indexed vector players)]
-            [toggle-container {:id           (str "toggle-" (:id player))
-                               :header-class (idx->accent-class idx)
-                               :title        (:name player)}
-             [player-notes player]]))))
+          (if (seq players)
+            (for [[idx player] (map-indexed vector players)]
+              [toggle-container {:id           (str "toggle-" (:id player))
+                                 :header-class (idx->accent-class idx)
+                                 :title        (:name player)}
+               [player-notes player]])
+            [[:div.empty-container "No players yet"]]))))
 
 (defn player-stories []
   [:<>

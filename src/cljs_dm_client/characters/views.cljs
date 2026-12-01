@@ -254,8 +254,7 @@
     [player-attribute "Con" (attribute-save (:constitution player) (:constitution-save-proficiency player) proficiency)]
     [player-attribute "Int" (attribute-save (:intelligence player) (:intelligence-save-proficiency player) proficiency)]
     [player-attribute "Wis" (attribute-save (:wisdom player) (:wisdom-save-proficiency player) proficiency)]
-    [player-attribute "Cha" (attribute-save (:charisma player) (:charisma-save-proficiency player) proficiency)]]
-   ])
+    [player-attribute "Cha" (attribute-save (:charisma player) (:charisma-save-proficiency player) proficiency)]]])
 
 (defn skills [player proficiency]
   (let [{:keys [strength dexterity constitution intelligence wisdom charisma]} player
@@ -433,68 +432,67 @@
        [:button.action-button {:on-click #(dispatch [::events/open-edit-player-modal nil])}
         "Add Character"]]
       (into [:div]
-            (for [[idx character] (map-indexed vector characters)]
-              (let [character-level (if (some-> character :level (> 0))
-                                      (-> character :level utils/level-by-level)
-                                      current-party-level)
-                    spellbook       (some->> spellbooks
-                                             (filter #(= (:character-id %) (:id character)))
-                                             first)]
+            (if (seq characters)
+              (for [[idx character] (map-indexed vector characters)]
+                (let [character-level (if (some-> character :level (> 0))
+                                        (-> character :level utils/level-by-level)
+                                        current-party-level)
+                      spellbook       (some->> spellbooks
+                                               (filter #(= (:character-id %) (:id character)))
+                                               first)]
 
-                [toggle-container {:id           (str "toggle-" (:id character) "-" (-> character :name csk/->PascalCase))
-                                   :header-class (idx->accent-class idx)
-                                   :title        (:name character)
-                                   :desc         (str (:race character) ", " (:class character) " (lvl " (:lvl character-level) ")")
-                                   :edit-fn      nil}
-                 [:div.player-card
-                  [:div.player-card-left
-                   [:div.player-header
-                    #_[:div
-                     [:div.player-name (:name character)]
-                     [:div (str (:race character) ", " (:class character) " (lvl " (:lvl character-level) ")")]]
-                    [stats character]
-                    [:button.edit-button {:on-click #(dispatch [::events/open-edit-player-modal character])}]]
-                   [:hr]
-                   [:div.attribute-row
-                    [attributes character]
-                    [saves character (:proficiency character-level)]]
-                   [:hr]
-                   [:div [:strong "Proficiency Bonus: "] (:proficiency character-level)]
-                   [:div [:strong "Languages: "] (:languages character)]
-                   [:div [:strong "Proficiencies: "] (:proficiencies character)]
-                   [:hr]
-                   [skills character (:proficiency character-level)]
-                   [:hr]
+                  [toggle-container {:id           (str "toggle-" (:id character) "-" (-> character :name csk/->PascalCase))
+                                     :header-class (idx->accent-class idx)
+                                     :title        (:name character)
+                                     :desc         (str (:race character) ", " (:class character) " (lvl " (:lvl character-level) ")")
+                                     :edit-fn      nil}
+                   [:div.player-card
+                    [:div.player-card-left
+                     [:div.player-header
+                      [stats character]
+                      [:button.edit-button {:on-click #(dispatch [::events/open-edit-player-modal character])}]]
+                     [:hr]
+                     [:div.attribute-row
+                      [attributes character]
+                      [saves character (:proficiency character-level)]]
+                     [:hr]
+                     [:div [:strong "Proficiency Bonus: "] (:proficiency character-level)]
+                     [:div [:strong "Languages: "] (:languages character)]
+                     [:div [:strong "Proficiencies: "] (:proficiencies character)]
+                     [:hr]
+                     [skills character (:proficiency character-level)]
+                     [:hr]
 
-                   [:div [:strong "Inventory"]]
-                   [:div.items
-                    (into [:<>]
-                          (->> character-items
-                               (filter #(= (:id character) (:carried-by-id %)))
-                               (map item-component)))]
+                     [:div [:strong "Inventory"]]
+                     [:div.items
+                      (into [:<>]
+                            (->> character-items
+                                 (filter #(= (:id character) (:carried-by-id %)))
+                                 (map item-component)))]
 
-                   [:hr]
-                   [:div.character-note
-                    (into [:<>]
-                          (some->> notes
-                                   (filter #(and (= (:id character) (:reference-id %))
-                                                 (= "MAIN" (-> % :category :string))))
-                                   seq
-                                   build-notes))
-                    [:button.action-link {:on-click #(dispatch [:open-edit-note-modal character "CHARACTER" "MAIN"])}
-                     "Add Note"]]]
+                     [:hr]
+                     [:div.character-note
+                      (into [:<>]
+                            (some->> notes
+                                     (filter #(and (= (:id character) (:reference-id %))
+                                                   (= "MAIN" (-> % :category :string))))
+                                     seq
+                                     build-notes))
+                      [:button.action-link {:on-click #(dispatch [:open-edit-note-modal character "CHARACTER" "MAIN"])}
+                       "Add Note"]]]
 
-                  [:div.player-card-right
-                   (into [:<>]
-                         (or (some->> notes
-                                      (filter #(and (= (:id character) (:reference-id %))
-                                                    (= "" (-> % :category :string))))
-                                      seq
-                                      build-notes)
-                             [[:button.action-link {:on-click #(dispatch [:open-edit-note-modal character "CHARACTER" ""])}
-                               "Add Note"]
-                              [:hr]]))
-                   (spell-casting spellbook character)]]])))
+                    [:div.player-card-right
+                     (into [:<>]
+                           (or (some->> notes
+                                        (filter #(and (= (:id character) (:reference-id %))
+                                                      (= "" (-> % :category :string))))
+                                        seq
+                                        build-notes)
+                               [[:button.action-link {:on-click #(dispatch [:open-edit-note-modal character "CHARACTER" ""])}
+                                 "Add Note"]
+                                [:hr]]))
+                     (spell-casting spellbook character)]]]))
+              [[:div.empty-container "None yet"]]))
 
       (when (seq items-as-containers)
         [:<>

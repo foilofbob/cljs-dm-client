@@ -40,7 +40,9 @@
                :expires        (:expires response)
                :user           (:username response)
                :retry-queue    []}]
-     {:db                (assoc db :auth auth)
+     {:db                (-> db
+                             (assoc :action-status :success)
+                             (assoc :auth auth))
       :update-in-session {:auth              auth
                           :selected-campaign nil
                           :campaign-setting  nil}

@@ -59,7 +59,7 @@
   width: 100%;
 
   @include breakpoints.bp-tablet {
-    max-height: calc(100% - 110px);
+    max-height: calc(100% - 140px);
   }
 
   .left-nav {
@@ -129,7 +129,7 @@
       max-height: calc(100% - 150px);
 
       @include breakpoints.bp-tablet {
-        max-height: calc(100% - 110px);
+        max-height: calc(100% - 140px);
       }
 
       .section-divider {
@@ -232,4 +232,22 @@
   margin: 10px auto;
   max-width: 300px;
   height: min-content;
+}
+
+.action-working {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: 99;
+}
+
+.empty-container {
+  font-size: 28px;
+  text-align: center;
+  border: 2px solid components.$umber;
+  border-radius: 15px;
+  background: components.$pale-sand;
+  margin: 10px auto;
+  padding: 0 20px;
+  width: fit-content;
 }
