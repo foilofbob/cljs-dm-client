@@ -2,8 +2,8 @@
   (:require
    [bidi.bidi :as bidi]
    [pushy.core :as pushy]
-   [re-frame.core :as re-frame]
-   [cljs-dm-client.events :as events]
+   [re-frame.core :refer [dispatch reg-event-db reg-fx]]
+   [cljs-dm-client.navigation.events :refer [navigation-dispatch]]
    [cljs-dm-client.utils :as utils]))
 
 (defmulti panels identity)
@@ -30,13 +30,18 @@
   [& args]
   (apply bidi/path-for (into [@routes] args)))
 
-(defn dispatch
+(reg-event-db
+ ::set-active-panel
+ (fn [db [_ active-panel]]
+   (assoc db :active-panel active-panel)))
+
+(defn panel-dispatch
   [route]
   (let [panel (keyword (str (name (:handler route)) "-panel"))]
-    (re-frame/dispatch [::events/set-active-panel panel])))
+    (dispatch [::set-active-panel panel])))
 
 (defonce history
-  (pushy/pushy dispatch parse))
+  (pushy/pushy navigation-dispatch parse))
 
 (defn navigate!
   [handler]
@@ -46,7 +51,7 @@
   []
   (pushy/start! history))
 
-(re-frame/reg-fx
+(reg-fx
  :navigate
  (fn [handler]
    (utils/update-in-session {:current-page handler})

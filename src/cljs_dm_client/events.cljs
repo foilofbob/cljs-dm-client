@@ -3,6 +3,7 @@
    [ajax.core :as ajax]
    [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.navigation.events :as nav]
+   [cljs-dm-client.routes :as routes]
    [cljs-dm-client.utils :as utils]
    [re-frame.core :refer [reg-event-db reg-event-fx reg-fx]]
    [cljs-dm-client.db :refer [default-db]]))
@@ -15,25 +16,22 @@
 (reg-event-fx
  :resume-session-if-present
  (fn [{:keys [db]} [_]]
-   (let [session (utils/read-from-session)
-         current-page (some-> session :current-page)
+   (let [session        (utils/read-from-session)
+         current-page   (some-> session :current-page)
          authenticated? (or (some-> db :auth :authenticated?)
                             (some-> session :auth :authenticated?))
-         target-page (cond
-                       (not authenticated?)     :login
-                       (= "login" current-page) :campaign-select
-                       :else                    (or current-page :campaign-select))]
-     {:fx [[:dispatch [::nav/navigate target-page]]]})))
+         url-route      (routes/parse js/location.pathname)
+         url-handler    (some-> url-route :handler)
+         target-page    (cond
+                          (not authenticated?)     :login
+                          (= :login url-handler)   :campaign-select)]
+     (when target-page
+       {:fx [[:dispatch [::nav/navigate target-page]]]}))))
 
 (reg-fx
  :update-in-session
  (fn [data]
    (utils/update-in-session data)))
-
-(reg-event-fx
- ::set-active-panel
- (fn [{:keys [db]} [_ active-panel]]
-   {:db (assoc db :active-panel active-panel)}))
 
 (reg-event-db
  :standard-async-success
@@ -132,9 +130,9 @@
  (fn [db [_ modal-key]]
    (update-in db [:page-data :modal modal-key :is-open] not)))
 
+; This will toggle a key, either disj or conj - like a true toggle
 (reg-event-db
  :update-toggles
- "This will toggle a key, either disj or conj - like a true toggle"
  (fn [db [_ toggle-id]]
    (let [current-toggles (or (-> db :page-data :toggles) #{})]
      (update-in db [:page-data :toggles]
@@ -142,9 +140,9 @@
                    (disj current-toggles toggle-id)
                    (conj current-toggles toggle-id))))))
 
+; This will safely only conj
 (reg-event-db
  :set-toggle
- "This will safely only conj"
  (fn [db [_ toggle-id]]
    (let [current-toggles (or (-> db :page-data :toggles) #{})]
      (update-in db [:page-data :toggles]
@@ -152,9 +150,9 @@
                    current-toggles
                    (conj current-toggles toggle-id))))))
 
+; This will safely only disj
 (reg-event-db
  :clear-toggle
- "This will safely only disj"
  (fn [db [_ toggle-id]]
    (let [current-toggles (or (-> db :page-data :toggles) #{})]
      (update-in db [:page-data :toggles]

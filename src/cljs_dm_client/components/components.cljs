@@ -72,9 +72,9 @@
  (fn [db [_]]
    (-> db :page-data :modal-data)))
 
+; The modal will have been created with the function defined, pass in the data that the function call.
 (reg-event-fx
  :open-confirmation-modal
- "The modal will have been created with the function defined, pass in the data that the function call."
  (fn [{db :db} [_ data]]
    {:fx [[:dispatch [:set-modal-data data]]
          [:dispatch [:toggle-modal :confirmation-modal]]]}))

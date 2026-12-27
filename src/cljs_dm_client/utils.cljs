@@ -5,17 +5,28 @@
    [cognitect.transit :as t]
    [re-frame.core :refer [reg-event-fx]]))
 
+(defn get-query-param
+  "Extract a query parameter from the current URL using js/URLSearchParams.
+  Returns the value as a string, or nil if the parameter is not present."
+  [param-name]
+  (let [search-params (js/URLSearchParams. js/location.search)]
+    (.get search-params param-name)))
+
 (defn page-loader
   ([dispatcher-fn page-ready-events page-error-events]
-   (page-loader dispatcher-fn page-ready-events page-error-events true))
+   (page-loader dispatcher-fn page-ready-events page-error-events true nil))
   ([dispatcher-fn page-ready-events page-error-events force-campaign-select?]
+   (page-loader dispatcher-fn page-ready-events page-error-events force-campaign-select? nil))
+  ([dispatcher-fn page-ready-events page-error-events force-campaign-select? post-ready-dispatch-fn]
    (fn [{:keys [db]} _]
      (if (and (-> db :selected-campaign nil?) force-campaign-select?)
        {:navigate :campaign-select}
-       {:db         (assoc db :loading-status :loading)
-        :async-flow {:first-dispatch dispatcher-fn
-                     :rules [{:when :seen-all-of? :events page-ready-events :dispatch [:page-ready]}
-                             {:when :seen-any-of? :events page-error-events :halt? true}]}}))))
+       (let [post-ready (when post-ready-dispatch-fn (post-ready-dispatch-fn))
+             ready-dispatches (vec (filter some? [[:page-ready] post-ready]))]
+         {:db         (assoc db :loading-status :loading)
+          :async-flow {:first-dispatch dispatcher-fn
+                       :rules [{:when :seen-all-of? :events page-ready-events :dispatch-n ready-dispatches}
+                               {:when :seen-any-of? :events page-error-events :halt? true}]}})))))
 
 (defn write-to-session
   "Expecting to write a map containing active-panel and selected-campaign"

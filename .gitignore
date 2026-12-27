@@ -25,3 +25,5 @@ mise.local.toml
 /.lsp/
 
 ssl/
+
+workplans/*

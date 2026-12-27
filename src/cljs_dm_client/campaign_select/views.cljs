@@ -65,8 +65,7 @@
                         [remove-campaign-button (:id campaign)]
                         [nav-button {:key     (:id campaign)
                                      :content (:name campaign)
-                                     :handler [::events/select-campaign campaign]
-                                     :target  :timeline}]])
+                                     :handler [::events/select-campaign campaign [:redirect :timeline]]}]])
                      [:p "No campaigns!"])])
                 [logical-division {:text [:button.action-link {:on-click #(dispatch [:toggle-modal CAMPAIGN_MODAL_KEY])}
                                           "Create New Campaign"]}]

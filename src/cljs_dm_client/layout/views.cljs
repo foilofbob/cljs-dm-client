@@ -30,8 +30,7 @@
      [:div.campaign
       [:h2.subtitle (:name campaign)]
       [nav-button {:content "Campaigns"
-                   :handler [::campaign-events/select-campaign nil]
-                   :target  :campaign-select
+                   :handler [::campaign-events/select-campaign nil [:redirect :campaign-select]]
                    :link?   true}]]
      [:h1.current-panel
       (->> page-mappings
