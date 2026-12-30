@@ -24,6 +24,17 @@
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |")
 
+(defonce player-link "[name](/party?focus=name)")
+
+(defonce npc-link "[name](/npcs?focus=name)")
+
+(defonce location-link "[name](/locations?focus=location&subfocus=sublocation)")
+
+(defonce link-map
+  {:player "[name](/party?focus=name)"
+   :npc "[name](/npcs?focus=name)"
+   :location "[name](/locations?focus=location&subfocus=sublocation)"})
+
 (defn- admonition-str [type]
   (str "
 !!! " (name type) " \"\"
@@ -58,6 +69,10 @@
       (into [:div]
             (for [type admonition-types]
               [admonition-button type note]))
+      (into [:div]
+            (for [[type copy] link-map]
+              [:button.action-button.skinny {:on-click #(dispatch [:update-edit-field :edit-note :content (str (:content note) copy)])}
+               (name type)]))
       (when (count includes)
         [:div
          (when (:action-block includes)
