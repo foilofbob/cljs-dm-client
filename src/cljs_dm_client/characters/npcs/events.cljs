@@ -6,6 +6,7 @@
    [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
+   [clojure.string :as str]
    [re-frame.core :refer [reg-event-db reg-event-fx]]
    [cljs-dm-client.characters.events :as events]))
 
@@ -20,7 +21,11 @@
   [::fetch-npcs-failure
    ::events/fetch-items-failure
    ::events/fetch-spellbooks-failure
-   :fetch-spells-failure]))
+   :fetch-spells-failure]
+  true
+  (fn []
+    (when-let [focus-name (utils/get-query-param "focus")]
+      [::focus-npc-by-name focus-name]))))
 
 (reg-event-fx
  ::page-load-dispatcher
@@ -49,3 +54,17 @@
 (reg-event-fx
  ::fetch-npcs-failure
  identity)
+
+; Auto-focus (expand) an NPC's card by matching the provided name
+; (case-insensitive) against the NPCs in the DB. Dispatches :set-toggle
+; with the matching NPC's toggle ID. Does nothing if no match is found.
+(reg-event-fx
+ ::focus-npc-by-name
+ (fn [{:keys [db]} [_ npc-name]]
+   (let [npcs (or (-> db :page-data :npcs) [])
+         match (some->> npcs
+                        (filter #(= (str/lower-case npc-name)
+                                    (str/lower-case (:name %))))
+                        first)]
+     (when match
+       {:fx [[:dispatch [:set-toggle (str "toggle-" (:id match) "-" (-> match :name csk/->PascalCase))]]]}))))

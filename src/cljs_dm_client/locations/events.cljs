@@ -6,6 +6,7 @@
    [cljs-dm-client.config :refer [base-url]]
    [cljs-dm-client.utils :as utils]
    [clojure.set :refer [rename-keys]]
+   [clojure.string :as str]
    [re-frame.core :refer [reg-event-db reg-event-fx]]))
 
 (reg-event-fx
@@ -13,7 +14,11 @@
  (utils/page-loader
   [::page-load-dispatcher]
   [::fetch-locations-success ::fetch-sublocations-success ::fetch-points-of-interest-success]
-  [::fetch-locations-failure ::fetch-sublocations-failure ::fetch-points-of-interest-failure]))
+  [::fetch-locations-failure ::fetch-sublocations-failure ::fetch-points-of-interest-failure]
+  true
+  (fn []
+    (when-let [focus-name (utils/get-query-param "focus")]
+      [::focus-location-by-name focus-name]))))
 
 (reg-event-fx
  ::page-load-dispatcher
@@ -283,6 +288,42 @@
  (fn [{:keys [db]} [_ location-id]]
    {:db (assoc-in db [:page-data :selected-location-id] location-id)
     :update-in-session {:last-viewed-location-id location-id}}))
+
+;; Auto-focus (select) a location by matching the provided name
+;; (case-insensitive) against the locations in the DB. Dispatches ::select-location
+;; with the matching location's ID. Also checks for an optional "subfocus" query
+;; parameter and dispatches ::focus-sublocation-by-name if present.
+;; Does nothing if no match is found.
+(reg-event-fx
+ ::focus-location-by-name
+ (fn [{:keys [db]} [_ location-name]]
+   (let [locations (or (-> db :page-data :locations) [])
+         match (some->> locations
+                        (filter #(= (str/lower-case location-name)
+                                    (str/lower-case (:name %))))
+                        first)
+         subfocus-name (utils/get-query-param "subfocus")]
+     (when match
+       {:fx (cond-> [[:dispatch [::select-location (:id match)]]]
+              (seq subfocus-name)
+              (conj [:dispatch [::focus-sublocation-by-name subfocus-name]]))}))))
+
+;; Auto-focus (expand) a sublocation's card by matching the provided name
+;; (case-insensitive) against the sublocations of the currently selected location.
+;; Dispatches :set-toggle with the matching sublocation's toggle ID.
+;; Does nothing if no match is found or no location is selected.
+(reg-event-fx
+ ::focus-sublocation-by-name
+ (fn [{:keys [db]} [_ sublocation-name]]
+   (let [sublocations (or (-> db :page-data :sublocations) [])
+         selected-location-id (-> db :page-data :selected-location-id)
+         match (some->> sublocations
+                        (filter #(= selected-location-id (:location-id %)))
+                        (filter #(= (str/lower-case sublocation-name)
+                                    (str/lower-case (:name %))))
+                        first)]
+     (when match
+       {:fx [[:dispatch [:set-toggle (str "toggle-" selected-location-id "-" (-> match :name csk/->PascalCase))]]]}))))
 
 (reg-event-fx
  ::resume-last-viewed
